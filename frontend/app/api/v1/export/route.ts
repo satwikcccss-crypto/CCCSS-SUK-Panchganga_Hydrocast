@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
 import crypto from "crypto";
-import fs from "fs";
-import path from "path";
+import { loadLatestPipelineState } from "@/lib/pipelineData";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
+export const fetchCache = "force-no-store";
 
 // Constant-time comparison so the API key cannot be recovered byte-by-byte
 // through response-timing differences.
@@ -29,23 +29,14 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  // 2. Fetch the latest pipeline state
-  const candidates = [
-    path.join(process.cwd(), "public", "data", "latest_pipeline_state.json"),
-    path.join(process.cwd(), "..", "data", "openmeteo_dss", "latest_pipeline_state.json"),
-    path.join(process.cwd(), "data", "openmeteo_dss", "latest_pipeline_state.json"),
-  ];
-
-  for (const pipelineFile of candidates) {
-    try {
-      if (fs.existsSync(pipelineFile)) {
-        const raw = fs.readFileSync(pipelineFile, "utf-8");
-        const data = JSON.parse(raw);
-        return NextResponse.json(data);
-      }
-    } catch (err) {
-      console.error("Failed to read pipeline state file:", err);
-    }
+  // 2. Fetch the latest pipeline state (live GitHub raw or local disk fallback)
+  const data = await loadLatestPipelineState();
+  if (data) {
+    return NextResponse.json(data, {
+      headers: {
+        "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate",
+      },
+    });
   }
 
   return NextResponse.json(

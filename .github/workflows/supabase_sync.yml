@@ -1,9 +1,10 @@
 name: Supabase Scheduled Incremental Sync
 
-# Dedicated Supabase Database Synchronizer
+# Dedicated Supabase Database Synchronizer & Keep-Alive
 # Runs 3 times a day (04:00, 12:00, 20:00 UTC) to push recent updated forecast
-# cycles, 90-hr hydrographs, bridge stages, and validation metrics into Supabase PostgreSQL.
-# Does NOT create git commits, keeping the repository idle and avoiding commit noise.
+# cycles, 90-hr hydrographs, bridge stages, and validation metrics into Supabase PostgreSQL,
+# and executes an authenticated PostgREST read-only keep-alive via Vercel so Supabase Free Tier
+# never pauses due to 7-day HTTP API inactivity.
 
 on:
   schedule:
@@ -58,3 +59,55 @@ jobs:
             echo "Synchronizing recent runs from last ${DAYS} days to Supabase..."
             python -m src.db.sync_all_to_supabase --days "${DAYS}"
           fi
+
+      - name: Supabase PostgREST & Vercel Live Dashboard Keep-Alive
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL || secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY || secrets.SUPABASE_ANON_KEY || secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+        run: |
+          python - <<'EOF'
+          import os
+          import sys
+          import requests
+
+          # 1. Direct PostgREST heartbeat if URL+Key are set in GitHub Secrets
+          supa_url = (os.getenv("SUPABASE_URL") or "").rstrip("/")
+          supa_key = os.getenv("SUPABASE_KEY") or ""
+          if supa_url and supa_key:
+              r = requests.get(
+                  f"{supa_url}/rest/v1/simulation_runs?select=run_id&limit=1",
+                  headers={"apikey": supa_key, "Authorization": f"Bearer {supa_key}"},
+                  timeout=15,
+              )
+              print(f"Direct Supabase PostgREST ping: HTTP {r.status_code}")
+
+          # 2. Read-only Vercel -> Supabase REST API keep-alive (does NOT increment counter)
+          try:
+              vr = requests.get(
+                  "https://cccss-suk-panchganga-hydrocast.vercel.app/api/v1/visits/record",
+                  timeout=20,
+              )
+              print(f"Vercel Supabase REST keep-alive: HTTP {vr.status_code} -> {vr.text[:200]}")
+              if vr.ok:
+                  payload = vr.json()
+                  if payload.get("source") != "supabase":
+                      print(
+                          f"WARNING: Vercel visits endpoint used fallback source '{payload.get('source')}' instead of 'supabase'."
+                      )
+          except Exception as exc:
+              print(f"WARNING: Vercel Supabase keep-alive ping error: {exc}")
+
+          # 3. Verify Vercel dashboard reports live cycle state
+          try:
+              dr = requests.get(
+                  "https://cccss-suk-panchganga-hydrocast.vercel.app/api/v1/dashboard",
+                  timeout=20,
+              )
+              if dr.ok:
+                  data = dr.json()
+                  print(f"Vercel Dashboard Live Cycle: {data.get('cycle_id')}")
+              else:
+                  print(f"WARNING: Vercel dashboard ping returned HTTP {dr.status_code}")
+          except Exception as exc:
+              print(f"WARNING: Vercel dashboard ping error: {exc}")
+          EOF

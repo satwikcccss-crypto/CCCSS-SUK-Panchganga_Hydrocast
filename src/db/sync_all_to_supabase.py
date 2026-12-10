@@ -855,6 +855,11 @@ def main():
     log.info("Connected to Supabase PostgreSQL database successfully.")
     apply_schema(conn)
     total_synced = push_all_runs(conn, days=days, run_id=run_id)
+    with conn.cursor() as cur:
+        cur.execute("SELECT COUNT(*), MAX(start_time) FROM simulation_runs;")
+        total_rows, latest_ts = cur.fetchone()
+        log.info("Heartbeat check: %s total simulation_runs in Supabase (latest: %s).", total_rows, latest_ts)
+    conn.commit()
     log.info("=================================================================")
     log.info("🎉 Supabase Sync Complete! Successfully pushed %d cycles.", total_synced)
     log.info("=================================================================")

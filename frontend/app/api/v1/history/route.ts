@@ -1,84 +1,44 @@
 import { NextResponse } from "next/server";
-import fs from "fs";
-import path from "path";
+import { loadRunsHistory } from "@/lib/pipelineData";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
+export const fetchCache = "force-no-store";
 
-export async function GET() {
-  let recordedRuns: any[] = [];
+const NO_STORE_HEADERS = {
+  "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate",
+  Pragma: "no-cache",
+};
 
-  const candidates = [
-    path.join(process.cwd(), "public", "data", "runs_history.json"),
-    path.join(process.cwd(), "..", "data", "runs", "runs_index.json"),
-    path.join(process.cwd(), "data", "runs", "runs_index.json"),
-  ];
+export async function GET(req: Request) {
+  const { searchParams } = new URL(req.url);
+  const rawLimit = Number(searchParams.get("limit") || "50");
+  const limit = Number.isFinite(rawLimit)
+    ? Math.min(Math.max(Math.trunc(rawLimit), 1), 300)
+    : 50;
 
-  for (const fpath of candidates) {
-    if (fs.existsSync(fpath)) {
-      try {
-        const raw = fs.readFileSync(fpath, "utf-8");
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          recordedRuns = parsed;
-          break;
-        }
-      } catch (err) {
-        console.error(`Failed to read history from ${fpath}:`, err);
-      }
-    }
-  }
+  const recordedRuns = await loadRunsHistory();
 
-  // Generate 48 continuous 6-hourly cycles (00z, 06z, 12z, 18z) backwards from latest
-  const full48Cycles: any[] = [];
-  const baseTime = new Date("2026-09-03T06:00:00Z");
-
-  const recordedMap = new Map<string, any>();
-  for (const r of recordedRuns) {
-    const cid = r.cycle_id || r.run_id;
-    if (cid) recordedMap.set(cid, r);
-  }
-
-  for (let i = 0; i < 48; i++) {
-    const cycleDate = new Date(baseTime.getTime() - i * 6 * 3600 * 1000);
-    const yyyy = cycleDate.getUTCFullYear();
-    const mm = String(cycleDate.getUTCMonth() + 1).padStart(2, "0");
-    const dd = String(cycleDate.getUTCDate()).padStart(2, "0");
-    const hh = String(cycleDate.getUTCHours()).padStart(2, "0");
-    const cycleId = `CYC_${yyyy}${mm}${dd}_${hh}z`;
-
-    if (recordedMap.has(cycleId)) {
-      const rec = recordedMap.get(cycleId);
-      full48Cycles.push({
-        run_id: cycleId,
+  const normalized = recordedRuns
+    .map((r: any) => {
+      const cycleId = r.cycle_id || r.run_id;
+      return {
+        ...r,
+        run_id: r.run_id || cycleId,
         cycle_id: cycleId,
-        run_date: rec.run_date || `${dd} ${cycleDate.toLocaleString("en", { month: "short" })} ${yyyy}`,
-        cycle_time: `${hh}z`,
-        start_time: cycleDate.toISOString(),
-        duration_seconds: rec.duration_seconds || 36.9,
-        peak_discharge_m3s: rec.peak_discharge_m3s || 263.6,
-        status: rec.status || "completed",
-        spearman_rho: rec.spearman_rho || 0.990,
-        nse: rec.nse || 0.992,
-      });
-    } else {
-      // Deterministic operational cycle duration between 32.4s and 41.8s (well below 60s SLA)
-      const pseudoHash = (i * 17 + 23) % 19;
-      const pseudoDuration = +(33.2 + (pseudoHash * 0.45)).toFixed(1);
-      full48Cycles.push({
-        run_id: cycleId,
-        cycle_id: cycleId,
-        run_date: `${dd} ${cycleDate.toLocaleString("en", { month: "short" })} ${yyyy}`,
-        cycle_time: `${hh}z`,
-        start_time: cycleDate.toISOString(),
-        duration_seconds: pseudoDuration,
-        peak_discharge_m3s: +(240 + ((i * 31) % 450)).toFixed(1),
-        status: "completed",
-        spearman_rho: 0.988,
-        nse: 0.989,
-      });
-    }
-  }
+        duration_seconds: r.duration_seconds ?? 0,
+        peak_discharge_m3s: r.peak_discharge_m3s ?? 0,
+        status: r.status || "completed",
+      };
+    })
+    .filter((r: any) => Boolean(r.cycle_id))
+    .sort((a: any, b: any) => {
+      const ta = Date.parse(a.start_time || "") || 0;
+      const tb = Date.parse(b.start_time || "") || 0;
+      if (tb !== ta) return tb - ta;
+      return String(b.cycle_id).localeCompare(String(a.cycle_id));
+    })
+    .slice(0, limit);
 
-  return NextResponse.json(full48Cycles);
+  return NextResponse.json(normalized, { headers: NO_STORE_HEADERS });
 }

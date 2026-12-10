@@ -1,25 +1,9 @@
 import { NextResponse } from "next/server";
 import crypto from "crypto";
-import fs from "fs";
-import path from "path";
+import { loadLatestPipelineState } from "@/lib/pipelineData";
 
-// Utility to fetch latest pipeline state
-function getLatestData() {
-  const candidates = [
-    path.join(process.cwd(), "public", "data", "latest_pipeline_state.json"),
-    path.join(process.cwd(), "data", "openmeteo_dss", "latest_pipeline_state.json"),
-  ];
-
-  for (const file of candidates) {
-    try {
-      if (fs.existsSync(file)) {
-        return JSON.parse(fs.readFileSync(file, "utf-8"));
-      }
-    } catch (e) {
-      console.error(`Error reading ${file}:`, e);
-    }
-  }
-  return null;
+async function getLatestData() {
+  return loadLatestPipelineState();
 }
 
 const TELEGRAM_BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
@@ -91,7 +75,7 @@ export async function POST(req: Request) {
     }
 
     const text = rawText.trim().slice(0, 512);
-    const data = getLatestData();
+    const data = await getLatestData();
 
     if (text.startsWith("/start") || text.startsWith("/help")) {
       const msg = `🌊 <b>HydroCast Flood Intelligence Bot</b>\n\n` +

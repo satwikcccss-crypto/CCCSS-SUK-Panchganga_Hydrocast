@@ -119,3 +119,10 @@ jobs:
             data/telemetry/ml_calibration_state.json 2>/dev/null || true
           git add -u data/runs/ frontend/public/data/runs/ 2>/dev/null || true
           git diff --staged --quiet || (git commit -m "Auto-update live forecast telemetry cycle [skip ci]" && git push)
+
+      - name: 5. Ping Vercel & Supabase Keep-Alive
+        if: always()
+        run: |
+          curl -fsS --max-time 15 "https://cccss-suk-panchganga-hydrocast.vercel.app/api/v1/visits/record" || true
+          echo ""
+          curl -fsS --max-time 15 "https://cccss-suk-panchganga-hydrocast.vercel.app/api/v1/dashboard" >/dev/null || true

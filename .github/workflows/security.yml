@@ -8,6 +8,11 @@ name: Security
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'data/**'
+      - 'frontend/public/data/**'
+      - 'docs/**'
+      - '*.md'
   pull_request:
   schedule:
     - cron: "17 3 * * 1"   # Mondays 03:17 UTC

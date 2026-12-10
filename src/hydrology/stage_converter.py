@@ -868,16 +868,22 @@ def store_rating_curve_db(conn, cs: CrossSection, rating_df: pd.DataFrame):
               cs.alert_stage_m, cs.warning_stage_m, cs.danger_stage_m, cs.hfl_m,
               cs.n_main, cs.n_flood, cs.slope, cs.datum_m))
 
-        # Clear and insert rating curve points
-        cur.execute("DELETE FROM rating_curves WHERE site_id=%s;", (cs.site_id,))
-        for _, row in rating_df.iterrows():
-            cur.execute("""
-                INSERT INTO rating_curves (site_id, stage_m, discharge_m3s, area_m2, wp_m, hyd_radius)
-                VALUES (%s,%s,%s,%s,%s,%s);
-            """, (cs.site_id, row.stage_m, row.q_m3s, row.area_m2, row.wp_m, row.hyd_radius))
+        # Persist rating curve points only if optional rating_curves table exists
+        cur.execute("SELECT to_regclass('public.rating_curves');")
+        has_rating_table = cur.fetchone()[0] is not None
+        if has_rating_table:
+            cur.execute("DELETE FROM rating_curves WHERE site_id=%s;", (cs.site_id,))
+            for _, row in rating_df.iterrows():
+                cur.execute("""
+                    INSERT INTO rating_curves (site_id, stage_m, discharge_m3s, area_m2, wp_m, hyd_radius)
+                    VALUES (%s,%s,%s,%s,%s,%s);
+                """, (cs.site_id, row.stage_m, row.q_m3s, row.area_m2, row.wp_m, row.hyd_radius))
 
     conn.commit()
-    log.info("Rating curve stored in DB for %s (%d points)", cs.site_id, len(rating_df))
+    if has_rating_table:
+        log.info("Rating curve stored in DB for %s (%d points)", cs.site_id, len(rating_df))
+    else:
+        log.info("Bridge site %s synced in DB (rating_curves table omitted by schema)", cs.site_id)
 
 
 _SHIVAJI_RC_CACHE = None

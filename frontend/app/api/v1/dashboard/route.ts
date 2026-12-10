@@ -1,9 +1,14 @@
 import { NextResponse } from "next/server";
-import fs from "fs";
-import path from "path";
+import { loadLatestPipelineState, loadRunById } from "@/lib/pipelineData";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
+export const fetchCache = "force-no-store";
+
+const NO_STORE_HEADERS = {
+  "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate",
+  Pragma: "no-cache",
+};
 
 // run_id becomes a filename; restrict it to a simple token so "../" or absolute
 // paths can never escape data/runs/.
@@ -13,101 +18,57 @@ export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   const requestedRunId = searchParams.get("run_id");
 
-  // If a specific historical run is requested, attempt to serve it directly
+  // If a specific historical run is requested, serve it from local disk or live GitHub repo
   if (requestedRunId) {
     if (!RUN_ID_RE.test(requestedRunId)) {
-      return NextResponse.json({ error: "Invalid run_id" }, { status: 400 });
+      return NextResponse.json(
+        { error: "Invalid run_id" },
+        { status: 400, headers: NO_STORE_HEADERS }
+      );
     }
-    const runCandidates = [
-      path.join(process.cwd(), "..", "data", "runs", `${requestedRunId}.json`),
-      path.join(process.cwd(), "public", "data", "runs", `${requestedRunId}.json`),
-      path.join(process.cwd(), "data", "runs", `${requestedRunId}.json`),
-    ];
 
-    for (const file of runCandidates) {
-      if (fs.existsSync(file)) {
-        try {
-          const raw = fs.readFileSync(file, "utf-8");
-          const runData = JSON.parse(raw);
-          // Attach runs_history ledger if available
-          const historyFile = path.join(process.cwd(), "public", "data", "runs_history.json");
-          if (fs.existsSync(historyFile)) {
-            runData.runs_history = JSON.parse(fs.readFileSync(historyFile, "utf-8"));
-          }
-          return NextResponse.json(runData);
-        } catch (err) {
-          console.error(`Failed to read run file ${file}:`, err);
-        }
-      }
+    const runData = await loadRunById(requestedRunId);
+    if (runData) {
+      return NextResponse.json(runData, { headers: NO_STORE_HEADERS });
     }
   }
 
-  // Read the latest pipeline state dumped by the Python hydrology runner
-  const candidates = [
-    path.join(process.cwd(), "public", "data", "latest_pipeline_state.json"),
-    path.join(process.cwd(), "..", "data", "openmeteo_dss", "latest_pipeline_state.json"),
-    path.join(process.cwd(), "data", "openmeteo_dss", "latest_pipeline_state.json"),
-  ];
-
-  for (const pipelineFile of candidates) {
-    try {
-      if (fs.existsSync(pipelineFile)) {
-        const raw = fs.readFileSync(pipelineFile, "utf-8");
-        const data = JSON.parse(raw);
-
-        // Ensure runs_history is attached
-        if (!data.runs_history || data.runs_history.length === 0) {
-          const historyCandidates = [
-            path.join(process.cwd(), "public", "data", "runs_history.json"),
-            path.join(process.cwd(), "..", "data", "runs", "runs_index.json"),
-            path.join(process.cwd(), "data", "runs", "runs_index.json"),
-          ];
-          for (const hFile of historyCandidates) {
-            if (fs.existsSync(hFile)) {
-              try {
-                data.runs_history = JSON.parse(fs.readFileSync(hFile, "utf-8"));
-                break;
-              } catch (e) {
-                console.error("Failed to parse history file:", e);
-              }
-            }
-          }
-        }
-
-        return NextResponse.json(data);
-      }
-    } catch (err) {
-      console.error("Failed to read pipeline state file:", err);
-    }
+  // Serve the newest pipeline state (live GitHub raw or local disk, whichever is fresher)
+  const latestData = await loadLatestPipelineState();
+  if (latestData) {
+    return NextResponse.json(latestData, { headers: NO_STORE_HEADERS });
   }
 
   // No pipeline data available — return a clean empty state
-  return NextResponse.json({
-    ecmwf: {},
-    stations: [],
-    gauges: {},
-    hydrograph: [],
-    bridgeShivaji: { site: null, forecast: [] },
-    bridgeRajaram: { site: null, forecast: [] },
-    subbasins: [],
-    runs_history: [],
-    pipeline: {
-      stage: "AWAITING_DATA",
-      cycle: null,
-      next_run_in_mins: null,
-      components: {
-        open_meteo: "OFFLINE",
-        stage_rating: "OFFLINE",
-        database: "OFFLINE",
-        hec_hms: "OFFLINE",
+  return NextResponse.json(
+    {
+      ecmwf: {},
+      stations: [],
+      gauges: {},
+      hydrograph: [],
+      bridgeShivaji: { site: null, forecast: [] },
+      bridgeRajaram: { site: null, forecast: [] },
+      subbasins: [],
+      runs_history: [],
+      pipeline: {
+        stage: "AWAITING_DATA",
+        cycle: null,
+        next_run_in_mins: null,
+        components: {
+          open_meteo: "OFFLINE",
+          stage_rating: "OFFLINE",
+          database: "OFFLINE",
+          hec_hms: "OFFLINE",
+        },
+        steps: [],
+        metrics: { avg_duration_s: 0, success_rate_pct: 0 },
       },
-      steps: [],
-      metrics: { avg_duration_s: 0, success_rate_pct: 0 },
+      status: {
+        system: "awaiting_first_run",
+        last_cycle: null,
+      },
+      logs: [],
     },
-    status: {
-      system: "awaiting_first_run",
-      last_cycle: null,
-    },
-    logs: [],
-  });
+    { headers: NO_STORE_HEADERS }
+  );
 }
