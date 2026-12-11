@@ -40,7 +40,6 @@ plugins:
             docstring_style: google
             docstring_section_style: table
             show_source: true
-            show_source_location: true
             show_root_heading: true
             show_root_full_path: false
             show_object_full_path: false
