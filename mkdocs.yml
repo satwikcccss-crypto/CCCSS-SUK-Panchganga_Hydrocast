@@ -24,6 +24,9 @@ exclude_docs: |
 # ══════════════════════════════════════════════════════════════════════════════
 #  PLUGINS
 # ══════════════════════════════════════════════════════════════════════════════
+watch:
+  - src
+
 plugins:
   # Full-text search across every page (Material's built-in search UI).
   - search:
@@ -55,8 +58,6 @@ plugins:
             filters:
               - "!^_"
               - "!^__"
-            watch:
-              - src
 
   # Shrink the generated HTML/CSS/JS for faster page loads on field connections.
   - minify:
