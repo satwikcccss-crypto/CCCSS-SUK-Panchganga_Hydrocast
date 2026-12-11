@@ -151,18 +151,7 @@ Input precipitation hyetographs and computed discharge hydrographs are archived 
 
 Implemented in `src/hms/runner.py::compute_emulator_hydrograph`, the digital twin reproduces the full hydrologic continuum across all 9 subbasins and 5 reaches in less than 20 milliseconds.
 
-```
-| Subbasin | Area (km²) | CN | Lag (min) | Routes To | Reach | K (hr) | X | Passes |
-|:---|---:|---:|---:|:---|:---|---:|---:|---:|
-| S6 Gaganbawda | 227.72 | 61.78 | 3318 | R5 | R5 | 4.619 | 0.20 | 2 |
-| S7 Garivade | 195.39 | 61.28 | 3362 | R5 | R5 | 4.619 | 0.20 | 2 |
-| S9 Radhanagari | 366.97 | 64.31 | 5199 | R4 | R4 | 1.224 | 0.20 | 1 |
-| S8 Beed | 177.44 | 65.76 | 3387 | R2 | R2 | 11.827 | 0.20 | 5 |
-| S4 Karanjphen | 262.00 | 61.89 | 3116 | R3 | R3 | 3.829 | 0.20 | 2 |
-| S5 Padasali | 106.39 | 60.97 | 2117 | R3 | R3 | 3.829 | 0.20 | 2 |
-| S3 Kotoli | 261.32 | 64.82 | 3998 | R1 | R1 | 2.899 | 0.20 | 2 |
-| S2 Sangarul | 153.77 | 65.74 | 3154 | R1 | R1 | 2.899 | 0.20 | 2 |
-| S1 Karveer | 86.213 | 74.85 | 2152 | Sink-1 (direct) | — | — | — | — |
+For the full 9-subbasin parameter table (`CN`, `Lag`, area) and 5-reach Muskingum matrix (`K`, `X`, passes), see the single source of truth in [Catchment Hydrology: Subbasin Parameters](basin-hydrology.md#subbasin-parameters) and [Muskingum Reaches](basin-hydrology.md#muskingum-reaches).
 
 **Reach cascade:** R5 → R4 → R2 → R3 → R1 → Sink-1 (Rajaram Weir), with S1 flowing directly to Sink-1.
 

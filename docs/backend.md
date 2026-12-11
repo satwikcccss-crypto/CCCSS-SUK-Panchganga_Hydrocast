@@ -4,8 +4,8 @@ title: FastAPI Service Reference
 
 # FastAPI Service Reference
 
-Rendered from the docstrings in `src/api/`. Every route below is also visible in the
-live [Swagger UI](/docs).
+Rendered from the docstrings in `src/api/`. Every route below is also exposed interactively via
+Swagger UI (`/docs` on the FastAPI backend server).
 
 ## Interactive diagram consoles
 

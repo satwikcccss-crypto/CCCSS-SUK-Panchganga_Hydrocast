@@ -586,7 +586,7 @@ async def station_selection(request: Request):
 async def gauge_hyetographs(request: Request):
     """All individual gauge 90-hr hyetographs for the latest cycle.
 
-    Unlike [`/api/v1/rainfall/ecmwf`](#api-v1-rainfall-ecmwf) — which returns
+    Unlike `/api/v1/rainfall/ecmwf` — which returns
     the *areal* rainfall chosen per subbasin — this endpoint returns the raw
     per-gauge series for all 18 stations. Use it to audit why a particular
     station was selected.
@@ -796,8 +796,7 @@ async def flood_bulletin(request: Request):
 
     This is the payload the Telegram dispatcher forwards to district officers,
     so it is shaped for human reading rather than for plotting — the same data
-    in a charting-friendly form is available from
-    [`/api/v1/runoff/summary`](#api-v1-runoff-summary).
+    in a charting-friendly form is available from `/api/v1/runoff/summary`.
     """
     pool = await get_pool()
     async with pool.acquire() as conn:

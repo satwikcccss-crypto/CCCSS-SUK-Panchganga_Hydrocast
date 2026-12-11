@@ -72,12 +72,8 @@ Both control sections were surveyed rather than assumed. The Shivaji Bridge sect
 |:---|:---|
 | **Coordinates** | 16.708917° N, 74.219278° E |
 | **Surveyed Bed Invert Level** | **528.670 m MSL** (bedrock thalweg from cross-section survey) |
-| **WRD Gauge Zero Datum** | **530.180 m MSL** (0′ 0″ on official WRD gauge post) |
-| **Alert Stage** | 542.10 m MSL (39′ 1″, 1,800 m³/s) |
-| **Warning Stage** | 542.70 m MSL (41′ 1″, 2,200 m³/s) |
-| **Danger Stage** | 543.30 m MSL (43′ 0″, 2,675 m³/s) |
-| **Highest Flood Level (HFL)** | 545.33 m MSL (49′ 8″, 3,850 m³/s, August 2019) |
 | **Sensor Transducer Face** | 549.35 m MSL (ThingSpeak Ultrasonic Radar Gauge #3424513) |
+| **Regulatory Thresholds** | See [Official Regulatory Datums](basin-hydrology.md#regulatory-datums) |
 
 #### Site 2: Rajaram K.T. Weir (Kasba Bawada)
 
@@ -85,12 +81,8 @@ Both control sections were surveyed rather than assumed. The Shivaji Bridge sect
 |:---|:---|
 | **Coordinates** | 16.736167° N, 74.235889° E |
 | **Surveyed Bed Invert Level** | **529.318 m MSL** (weir apron / channel bed, 0.648 m higher than Shivaji) |
-| **WRD Gauge Zero Datum** | **530.180 m MSL** (0′ 0″ on official WRD gauge post) |
 | **Weir Crest Level** | 535.50 m MSL / 535.77 m MSL (needle gates removed during monsoon) |
-| **Alert Stage** | 541.50 m MSL (37′ 1″, 1,480 m³/s) |
-| **Warning Stage** | 542.07 m MSL (39′ 0″, 1,850 m³/s) |
-| **Danger Stage** | 543.30 m MSL (43′ 0″, 2,400 m³/s) |
-| **HFL** | 545.33 m MSL (3,850 m³/s) |
+| **Regulatory Thresholds** | See [Official Regulatory Datums](basin-hydrology.md#regulatory-datums) |
 
 ---
 

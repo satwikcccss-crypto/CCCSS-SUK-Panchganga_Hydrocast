@@ -222,25 +222,8 @@ of the code. Authoritative subbasin parameters and Muskingum reach matrices are 
 
 **RJKT reach cascade topology:**
 
-| Subbasin | Area (km²) | CN | Lag (min) | Routes To |
-|:---|:---:|:---:|:---:|:---|
-| S6 Gaganbawda | 227.72 | 61.78 | 3318 | R5 |
-| S7 Garivade | 195.39 | 61.28 | 3362 | R5 |
-| S9 Radhanagari | 366.97 | 64.31 | 5199 | R4 |
-| S8 Beed | 177.44 | 65.76 | 3387 | R2 |
-| S4 Karanjphen | 262.00 | 61.89 | 3116 | R3 |
-| S5 Padasali | 106.39 | 60.97 | 2117 | R3 |
-| S2 Sangarul | 153.77 | 65.74 | 3154 | R1 |
-| S3 Kotoli | 261.32 | 64.82 | 3998 | R1 |
-| S1 Karveer | 86.21 | 74.85 | 2152 | Sink-1 (direct) |
-
-| Reach | K (hr) | X | Routing Passes | Inputs | Output |
-|:---|:---:|:---:|:---:|:---|:---|
-| R5 | 4.619 | 0.20 | 2 | S6 + S7 | R2 |
-| R4 | 1.224 | 0.20 | 1 | S9 | R2 |
-| R2 | 11.827 | 0.20 | 5 | R5 + R4 + S8 | R1 |
-| R3 | 3.829 | 0.20 | 2 | S4 + S5 | R1 |
-| R1 | 2.899 | 0.20 | 2 | R2 + R3 + S2 + S3 | Sink-1 |
+- **Cascade order:** `(S6 + S7) → R5`, `S9 → R4`, `(R5 + R4 + S8) → R2`, `(S4 + S5) → R3`, `(R2 + R3 + S2 + S3) → R1 → Sink-1`, with `S1` draining directly into `Sink-1`.
+- **Authoritative tables:** See [Subbasin Parameters](basin-hydrology.md#subbasin-parameters) and [Muskingum Reaches](basin-hydrology.md#muskingum-reaches) for exact catchment areas, CN values, lag times, and Muskingum `K`/`X` constants.
 
 **Sink-1 (Rajaram outlet):** Q_total(t) = routed surface + B₀·e^(−0.002t); basin area 1,837.21 km².
 

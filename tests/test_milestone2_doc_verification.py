@@ -2,9 +2,9 @@
 
 Adversarial empirical challenge harness validating:
 1. System 1 (Dual-Engine / Python Twin): Symbols, functions, and formulas in docs/hec-hms-engine.md and docs/python-twin-emulator.md physically exist in src/hms/runner.py.
-2. System 2 (Adaptive ML Calibrator): Classes, methods, and parameters in docs/ml-calibration-engine.md and docs/api-reference/calibration.md exist in src/hydrology/ml_calibration.py and ml_parameter_predictor.py.
+2. System 2 (Adaptive ML Calibrator): Classes, methods, and parameters in docs/ml-calibration-engine.md and docs/calibration.md exist in src/hydrology/ml_calibration.py and ml_parameter_predictor.py.
 3. System 3 (Database Schema): All 13 tables and 7 views documented in docs/database.md exist verbatim in database/supabase_schema.sql.
-4. System 4 (API Security & Limits): Security functions, key variables, and rate limiters in docs/api-reference/security.md exist in src/api/security.py, keys.py, limits.py.
+4. System 4 (API Security & Limits): Security functions, key variables, and rate limiters in docs/security.md exist in src/api/security.py, keys.py, limits.py.
 5. System 5 (Real-Time Telemetry & Metrics): Sensors, thresholds, cache paths, and metric functions in docs/iot-telemetry.md exist in src/hydrology/realtime_telemetry_validator.py and telemetry_metrics.py.
 6. System 6 (HydroSim 2D Handoff): Multi-route endpoints and query parameters in docs/integration-hydrosim.md exist in src/api/main.py.
 7. System 7 (Rating Physics & PCHIP): Functions, surveyed bed levels, and anchor tables in docs/stage-discharge-conversion.md and docs/hydraulics.md exist in src/hydrology/rating_physics.py and stage_converter.py.
@@ -92,7 +92,7 @@ class TestSystem2AdaptiveCalibratorDocumentation:
 
     def test_calibrator_doc_reflects_code_parameters(self) -> None:
         doc = (DOCS_DIR / "ml-calibration-engine.md").read_text(encoding="utf-8")
-        api_ref = (DOCS_DIR / "api-reference" / "calibration.md").read_text(encoding="utf-8")
+        api_ref = (DOCS_DIR / "calibration.md").read_text(encoding="utf-8")
         both_docs = doc + "\n" + api_ref
 
         # Verify narrative page documents methods, parameters, and algorithms
@@ -190,7 +190,7 @@ class TestSystem4SecurityAndRateLimitingDocumentation:
         assert hasattr(limits, "RATE_LIMIT_PUBLIC"), "RATE_LIMIT_PUBLIC missing from src/api/limits.py"
 
     def test_security_doc_matches_implementation(self) -> None:
-        doc = (DOCS_DIR / "api-reference" / "security.md").read_text(encoding="utf-8")
+        doc = (DOCS_DIR / "security.md").read_text(encoding="utf-8")
         assert "verify_consumer_key" in doc
         assert "consumer_keys" in doc
         assert "CONSUMER_API_KEYS" in doc

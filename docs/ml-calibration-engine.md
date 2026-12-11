@@ -184,7 +184,7 @@ The Mermaid flow diagram has been replaced by the interactive SVG console below:
 </div>
 
 ### 5.1 Gating Implementation
-If state is not `VALIDATED`, `predict()` returns `None`. The calibrator initializes the Levenberg-Marquardt solver with 100% analytical physics priors. When `VALIDATED`, the ML prediction acts solely as a **warm-start initial guess** ($\boldsymbol{\theta}_{init} = 0.70 \boldsymbol{\theta}_{physics} + 0.30 \boldsymbol{\theta}_{ML}$), which is then rigorously verified by the bounded optimizer.
+The predictor follows a strict 3-state lifecycle (`UNTRAINED`, `TRAINED_UNVALIDATED`, `VALIDATED`). If state is not `VALIDATED`, `predict()` returns `None` and the calibrator initializes the Levenberg-Marquardt solver with 100% analytical physics priors. Only when `VALIDATED` does the ML prediction act as a **warm-start initial guess** ($\boldsymbol{\theta}_{init} = 0.70 \boldsymbol{\theta}_{physics} + 0.30 \boldsymbol{\theta}_{ML}$), which is then rigorously verified by the bounded optimizer.
 
 ### 5.2 Feature Engineering (25+ Hydrologic Descriptors)
 The predictor extracts features from 90-hour stage curves:

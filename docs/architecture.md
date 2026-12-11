@@ -201,19 +201,6 @@ All regulatory levels are expressed against the official Maharashtra Water Resou
 
 For the complete regulatory datum schedule, elevation benchmarks, and official 26-point rating schedule, see [Catchment Hydrology: Official Regulatory Datums](basin-hydrology.md#regulatory-datums).
 
-| Elevation (m MSL) | Benchmark |
-|:---|:---|
-| 545.33 | HFL (2019 / 2021) — record flood crest |
-| 543.30 | Danger Level (WRD / CWC) |
-| 542.70 | Warning Level (WRD / CWC) |
-| 542.10 | Shivaji Bridge Alert Level |
-| 541.50 | Rajaram Weir Alert Level |
-| 535.77 | Rajaram Weir Solid Crest |
-| 533.28 | Normal Monsoon Stage (Q ≈ 109 m³/s) |
-| 530.18 | River Bed Zero Datum (WRD 0′ 0″ Gauge Mark) |
-| 529.318 | Rajaram Bridge Bed Thalweg |
-| 528.670 | Shivaji Bridge Bed Thalweg |
-
 The uncertainty envelope reported with each peak is computed as
 
 $$\text{stage margin} = 0.12 + 0.03\,(\,h_{\text{peak}} - 535\,)$$
