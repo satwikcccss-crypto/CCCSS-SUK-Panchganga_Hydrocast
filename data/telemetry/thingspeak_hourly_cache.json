@@ -5963,7 +5963,7 @@
     "timestamp": "2026-09-09T23:00:00Z",
     "observed_stage_m": 532.49,
     "observed_distance_ft": 55.32,
-    "sample_count": 12,
+    "sample_count": 10,
     "min_stage_m": 532.47,
     "max_stage_m": 532.51
   },
@@ -11606,5 +11606,21 @@
     "sample_count": 4,
     "min_stage_m": 531.32,
     "max_stage_m": 531.85
+  },
+  "2026-12-21T09:00:00Z": {
+    "timestamp": "2026-12-21T09:00:00Z",
+    "observed_stage_m": 532.53,
+    "observed_distance_ft": 55.17,
+    "sample_count": 1,
+    "min_stage_m": 532.53,
+    "max_stage_m": 532.53
+  },
+  "2026-12-21T14:00:00Z": {
+    "timestamp": "2026-12-21T14:00:00Z",
+    "observed_stage_m": 532.65,
+    "observed_distance_ft": 54.8,
+    "sample_count": 1,
+    "min_stage_m": 532.65,
+    "max_stage_m": 532.65
   }
 }
