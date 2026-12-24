@@ -23994,7 +23994,7 @@
   ],
   "validation": {
     "cycle_id": "CYC_20261224_00z",
-    "validation_timestamp": "2026-12-24T00:43:52.253850+00:00",
+    "validation_timestamp": "2026-12-24T09:12:34.319966+00:00",
     "sensor_source": "ThingSpeak Channel 3424513 (Shivaji Bridge Ultrasonic)",
     "sensor_datum_msl": 549.35,
     "reach_metadata": {
@@ -24006,46 +24006,53 @@
       "travel_time_from_hms_outlet_hours": 1.5,
       "upstream_weir": "Rajaram K.T. Weir (3,858 m upstream, bed datum +0.648 m)"
     },
-    "lifecycle_status": "PENDING",
-    "verified_hours": 0,
+    "lifecycle_status": "IN_PROGRESS",
+    "verified_hours": 1,
     "total_forecast_hours": 90,
-    "completion_pct": 0.0,
+    "completion_pct": 1.1,
     "observation_gap": {
       "is_gap": false,
-      "missing_hours": 90,
+      "missing_hours": 89,
       "hours_past_window": null,
       "grace_hours": 12.0,
       "note": null
     },
     "metrics": {
-      "status": "INSUFFICIENT_DATA",
-      "sample_size_hours": 0,
-      "matched_pairs": 0,
-      "observed_stage_std_m": null,
+      "status": "ACCUMULATING_TELEMETRY",
+      "sample_size_hours": 1,
+      "matched_pairs": 1,
+      "observed_stage_std_m": 0.0,
       "skill_metrics_reliable": false,
-      "rmse_stage_m": null,
-      "mae_stage_m": null,
+      "rmse_stage_m": 0.55,
+      "mae_stage_m": 0.55,
       "nse_stage": null,
-      "pbias_stage_pct": null,
+      "pbias_stage_pct": 0.1,
       "spearman_rho": null,
       "pearson_r2": null,
-      "discharge_metrics_source": null,
+      "discharge_metrics_source": "RATING_IMPLIED_DERIVED",
       "discharge_metrics_note": "Observed discharge is derived from the observed stage via the same rating curve used for the forecast; it is NOT an independent discharge measurement.",
-      "rmse_q_m3s": null,
-      "mae_q_m3s": null,
+      "rmse_q_m3s": 50.1,
+      "mae_q_m3s": 50.1,
       "nse_discharge": null,
-      "pbias_discharge_pct": null,
+      "pbias_discharge_pct": 323.23,
       "spearman_rho_q": null,
       "pearson_r2_q": null,
-      "baseflow_stage_offset_m": null,
-      "observed_ungauged_fraction": null,
+      "baseflow_stage_offset_m": 0.55,
+      "observed_ungauged_fraction": 0.0,
       "rating_extrapolated": false,
-      "constant_baseflow_bias": false,
-      "baseflow_note": null,
+      "constant_baseflow_bias": true,
+      "baseflow_note": "Constant baseflow stage offset of +0.55 m (observed spread 0.000 m). This is a datum/baseflow anchor bias, not a runoff-coefficient error; it cannot be fixed by tuning CN / lag / K.",
       "basin_rainfall_accuracy_pct": null,
-      "performance_grade": "ACCUMULATING_TELEMETRY"
+      "performance_grade": "BASEFLOW_MISMATCH"
     },
-    "scatter_points": [],
+    "scatter_points": [
+      {
+        "actual_stage": 532.09,
+        "predicted_stage": 532.64,
+        "lead_hours": 4,
+        "actual_distance_ft": 56.62
+      }
+    ],
     "actual_observed_series": [
       {
         "lead_hours": 0,
@@ -24104,13 +24111,13 @@
         "timestamp": "2026-12-24T04:00:00+00:00",
         "predicted_stage_m": 532.64,
         "predicted_discharge_m3s": 65.6,
-        "observed_stage_m": null,
-        "observed_distance_ft": null,
-        "observed_discharge_m3s": null,
-        "error_delta_m": null,
-        "error_delta_ft": null,
+        "observed_stage_m": 532.09,
+        "observed_distance_ft": 56.62,
+        "observed_discharge_m3s": 15.5,
+        "error_delta_m": 0.55,
+        "error_delta_ft": 1.8,
         "alert_level": "NORMAL",
-        "has_observation": false
+        "has_observation": true
       },
       {
         "lead_hours": 5,
