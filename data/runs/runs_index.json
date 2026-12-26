@@ -1,5 +1,26 @@
 [
   {
+    "cycle_id": "CYC_20261226_00z",
+    "run_date": "26 Dec 2026",
+    "cycle_time": "00z",
+    "start_time": "2026-12-26T00:00:00+00:00",
+    "duration_seconds": 3.3,
+    "peak_discharge_m3s": 15.5,
+    "lead_hours_to_peak": 0,
+    "total_volume_mcm": 4.6,
+    "total_rainfall_mm": 0.2,
+    "shivaji_peak_stage_m": 532.09,
+    "rajaram_peak_stage_m": 532.73,
+    "alert_level": "NORMAL",
+    "status": "completed",
+    "has_validation": true,
+    "spearman_rho": null,
+    "nse": null,
+    "rmse": null,
+    "lifecycle_status": "PENDING",
+    "verified_hours": 0
+  },
+  {
     "cycle_id": "CYC_20261225_18z",
     "run_date": "25 Dec 2026",
     "cycle_time": "18z",
@@ -311,7 +332,7 @@
     "spearman_rho": null,
     "nse": null,
     "rmse": 0.5,
-    "lifecycle_status": "IN_PROGRESS",
+    "lifecycle_status": "AWAITING_OBSERVATIONS",
     "verified_hours": 1
   },
   {
@@ -353,7 +374,7 @@
     "spearman_rho": null,
     "nse": null,
     "rmse": 0.49,
-    "lifecycle_status": "AWAITING_OBSERVATIONS",
+    "lifecycle_status": "OBSERVATION_GAP",
     "verified_hours": 1
   },
   {
