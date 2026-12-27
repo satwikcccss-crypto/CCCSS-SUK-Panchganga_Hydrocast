@@ -5962,8 +5962,8 @@
   "2026-09-09T23:00:00Z": {
     "timestamp": "2026-09-09T23:00:00Z",
     "observed_stage_m": 532.49,
-    "observed_distance_ft": 55.32,
-    "sample_count": 6,
+    "observed_distance_ft": 55.33,
+    "sample_count": 5,
     "min_stage_m": 532.47,
     "max_stage_m": 532.5
   },
@@ -11646,5 +11646,13 @@
     "sample_count": 2,
     "min_stage_m": 531.24,
     "max_stage_m": 531.24
+  },
+  "2026-12-27T10:00:00Z": {
+    "timestamp": "2026-12-27T10:00:00Z",
+    "observed_stage_m": 531.29,
+    "observed_distance_ft": 59.26,
+    "sample_count": 1,
+    "min_stage_m": 531.29,
+    "max_stage_m": 531.29
   }
 }
